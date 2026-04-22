@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perimeter Calculator</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .calculator-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result-container {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+
+        #result-container h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        #formula-display {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator-card">
+        <h2>Perimeter Calculator</h2>
+
+        <div class="form-group">
+            <label for="shape">Select Shape:</label>
+            <select id="shape">
+                <option value="rectangle">Rectangle</option>
+                <option value="square">Square</option>
+                <option value="circle">Circle</option>
+                <option value="triangle">Triangle</option>
+            </select>
+        </div>
+
+        <div id="dynamic-inputs">
+        </div>
+
+        <button onclick="calculatePerimeter()">Calculate Perimeter</button>
+
+        <div id="result-container">
+            <h3>Result: <span id="perimeter-value">0</span></h3>
+            <div id="formula-display"></div>
+        </div>
+    </div>
+
+    <script>
+        const shapeSelect = document.getElementById('shape');
+        const dynamicInputs = document.getElementById('dynamic-inputs');
+        const resultContainer = document.getElementById('result-container');
+        const perimeterValue = document.getElementById('perimeter-value');
+        const formulaDisplay = document.getElementById('formula-display');
+
+        const shapeConfigs = {
+            rectangle: [
+                { id: 'length', label: 'Length' },
+                { id: 'width', label: 'Width' }
+            ],
+            square: [
+                { id: 'side', label: 'Side Length' }
+            ],
+            circle: [
+                { id: 'radius', label: 'Radius' }
+            ],
+            triangle: [
+                { id: 'sideA', label: 'Side A' },
+                { id: 'sideB', label: 'Side B' },
+                { id: 'sideC', label: 'Side C' }
+            ]
+        };
+
+        function renderInputs() {
+            const selectedShape = shapeSelect.value;
+            const inputs = shapeConfigs[selectedShape];
+
+            let html = '';
+            inputs.forEach(input => {
+                html += `
+        <div class="form-group">
+          <label for="${input.id}">${input.label}:</label>
+          <input type="number" id="${input.id}" placeholder="Enter ${input.label.toLowerCase()}" min="0" step="any">
+        </div>
+      `;
+            });
+
+            dynamicInputs.innerHTML = html;
+            resultContainer.style.display = 'none';
+        renderInputs();
+
+        shapeSelect.addEventListener('change', renderInputs);
+
+        function calculatePerimeter() {
+            const selectedShape = shapeSelect.value;
+            let perimeter = 0;
+            let formula = '';
+
+            const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+            switch (selectedShape) {
+                case 'rectangle':
+                    const l = getVal('length');
+                    const w = getVal('width');
+                    perimeter = 2 * (l + w);
+                    formula = `P = 2 × (${l} + ${w})`;
+                    break;
+                case 'square':
+                    const s = getVal('side');
+                    perimeter = 4 * s;
+                    formula = `P = 4 × ${s}`;
+                    break;
+                case 'circle':
+                    const r = getVal('radius');
+                    perimeter = 2 * Math.PI * r;
+                    formula = `P = 2 × π × ${r}`;
+                    break;
+                case 'triangle':
+                    const a = getVal('sideA');
+                    const b = getVal('sideB');
+                    const c = getVal('sideC');
+                    perimeter = a + b + c;
+                    formula = `P = ${a} + ${b} + ${c}`;
+                    break;
+            }
+
+            perimeterValue.textContent = perimeter.toFixed(2).replace(/\.00$/, '');
+            formulaDisplay.textContent = formula;
+            resultContainer.style.display = 'block';
+        }
+    </script>
+
+</body>
+
+</html>
